@@ -273,6 +273,10 @@
                 <i class="fa-solid fa-sliders text-cyan-400 text-[9px]"></i> <span>Tampilan</span>
             </button>
 
+            <button onclick="toggleAiSettingsModal()" class="bg-purple-800 hover:bg-purple-700 text-white font-bold px-2 py-0.5 rounded transition flex items-center gap-1 shadow" title="Pengaturan API Key Gemini AI">
+                <i class="fa-solid fa-gear text-purple-200 text-[9px]"></i> <span>Pengaturan</span>
+            </button>
+
             <button onclick="toggleFullscreen()" class="bg-zinc-800 hover:bg-zinc-700 text-white font-medium px-2 py-0.5 rounded transition flex items-center gap-1" title="Masuk / Keluar Mode Layar Penuh">
                 <i id="fullscreen-icon" class="fa-solid fa-expand text-[9px]"></i> <span id="fullscreen-text">Full</span>
             </button>
@@ -437,6 +441,11 @@
             <button onclick="openCropModal()" class="w-8 h-8 hover:bg-editor-hover text-cyan-400 rounded-md flex flex-col items-center justify-center transition" title="Crop / Potong Foto & Kartu">
                 <i class="fa-solid fa-crop-simple text-xs"></i>
                 <span class="text-[7px] mt-0.5 font-medium">Crop</span>
+            </button>
+
+            <button onclick="openAiStudioModal()" class="w-8 h-8 bg-gradient-to-br from-purple-700 to-indigo-700 hover:from-purple-600 hover:to-indigo-600 text-white rounded-md flex flex-col items-center justify-center transition shadow" title="AI Edit Foto (Ganti Baju & Background)">
+                <i class="fa-solid fa-wand-magic-sparkles text-xs text-amber-300"></i>
+                <span class="text-[7px] mt-0.5 font-bold">AI Edit</span>
             </button>
         </aside>
 
@@ -985,6 +994,9 @@
                                 <button onclick="openCropModal()" class="w-full mt-1.5 py-1.5 bg-cyan-700 hover:bg-cyan-600 text-white rounded text-[10px] font-bold transition flex items-center justify-center gap-1.5 shadow">
                                     <i class="fa-solid fa-crop-simple text-[10px]"></i> Potong / Crop Gambar & Kartu
                                 </button>
+                                <button onclick="openAiStudioModal()" class="w-full mt-1.5 py-1.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white rounded text-[10px] font-bold transition flex items-center justify-center gap-1.5 shadow">
+                                    <i class="fa-solid fa-wand-magic-sparkles text-[10px] text-amber-300"></i> ✨ Edit dengan Gemini AI
+                                </button>
                             </div>
 
                             <button onclick="generateContourFromSelectedImage()" class="w-full py-1 bg-gradient-to-r from-amber-600 to-rose-600 hover:from-amber-500 hover:to-rose-500 text-white rounded text-[10px] font-bold transition flex items-center justify-center gap-1 shadow">
@@ -1252,6 +1264,115 @@
                 <button onclick="closeCropModal()" class="px-3 py-1.5 bg-zinc-800 hover:bg-zinc-700 text-gray-300 rounded text-[10px] font-semibold transition">Batal</button>
                 <button onclick="applyCrop()" class="px-4 py-1.5 bg-cyan-600 hover:bg-cyan-500 text-white rounded text-[10px] font-bold transition shadow flex items-center gap-1.5">
                     <i class="fa-solid fa-check"></i> Terapkan Crop
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL PENGATURAN API KEY GEMINI AI -->
+    <div id="ai-settings-modal" class="hidden fixed inset-0 bg-black/85 z-[96] flex items-center justify-center p-3">
+        <div class="bg-zinc-900 border border-editor-border w-full max-w-sm rounded-xl p-4 shadow-2xl space-y-3">
+            <div class="flex items-center justify-between border-b border-zinc-800 pb-2">
+                <h3 class="text-xs font-bold text-white flex items-center gap-1.5">
+                    <i class="fa-solid fa-gear text-purple-400"></i> Pengaturan Gemini AI
+                </h3>
+                <button onclick="toggleAiSettingsModal()" class="text-gray-400 hover:text-white">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+
+            <div class="space-y-2">
+                <div class="bg-emerald-950/40 border border-emerald-700/50 rounded-lg p-2 text-[9px] text-emerald-200 leading-relaxed">
+                    <i class="fa-solid fa-circle-check text-emerald-400 mr-1"></i>
+                    <strong>Mode Otomatis Aktif:</strong> Jika dikosongkan, API Key akan disediakan secara otomatis oleh sistem. Anda juga dapat memasukkan API Key Gemini pribadi jika diperlukan.
+                </div>
+
+                <div>
+                    <label class="block text-[9px] text-gray-300 font-bold mb-1">Gemini API Key (Opsional):</label>
+                    <input type="text" id="gemini-api-key-input" placeholder="Otomatis dari sistem / database..." class="w-full bg-black border border-zinc-700 text-white text-[10px] px-2 py-1.5 rounded outline-none focus:border-purple-500">
+                </div>
+
+                <div>
+                    <label class="block text-[9px] text-cyan-300 font-bold mb-1">URL Database Google Apps Script (Untuk GitHub Pages):</label>
+                    <input type="text" id="gas-db-url-input" placeholder="https://script.google.com/macros/s/.../exec" class="w-full bg-black border border-zinc-700 text-white text-[10px] px-2 py-1.5 rounded outline-none focus:border-cyan-500">
+                    <div class="flex gap-1.5 mt-1.5">
+                        <button onclick="fetchApiKeyFromGasDb()" class="flex-1 py-1 bg-cyan-800 hover:bg-cyan-700 text-white rounded text-[9px] font-bold transition flex items-center justify-center gap-1">
+                            <i class="fa-solid fa-cloud-arrow-down"></i> Ambil dari DB
+                        </button>
+                        <button onclick="saveApiKeyToGasDb()" class="flex-1 py-1 bg-emerald-800 hover:bg-emerald-700 text-white rounded text-[9px] font-bold transition flex items-center justify-center gap-1">
+                            <i class="fa-solid fa-cloud-arrow-up"></i> Simpan ke DB
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-end space-x-1.5 pt-2 border-t border-zinc-800">
+                <button onclick="clearAiApiKey()" class="px-2.5 py-1 bg-zinc-800 hover:bg-zinc-700 text-rose-300 rounded text-[10px] font-semibold transition">Gunakan Otomatis</button>
+                <button onclick="saveAiApiKey()" class="px-3 py-1 bg-purple-600 hover:bg-purple-500 text-white rounded text-[10px] font-bold transition shadow">Simpan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL FORM AI EDIT FOTO OTOMATIS -->
+    <div id="ai-studio-modal" class="hidden fixed inset-0 bg-black/85 z-[97] flex items-center justify-center p-3">
+        <div class="bg-zinc-900 border border-purple-700/60 w-full max-w-md rounded-xl p-4 shadow-2xl space-y-3 max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-zinc-800 pb-2">
+                <h3 class="text-xs font-bold text-white flex items-center gap-1.5">
+                    <i class="fa-solid fa-wand-magic-sparkles text-amber-300"></i> FM FOTO AI Studio (Gemini)
+                </h3>
+                <button onclick="closeAiStudioModal()" class="text-gray-400 hover:text-white">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+
+            <div class="flex items-center gap-3 bg-black/50 p-2 rounded-lg border border-zinc-800">
+                <img id="ai-preview-thumb" src="" alt="Preview Foto" class="w-16 h-20 object-cover rounded border border-zinc-700 bg-zinc-800 shrink-0">
+                <div class="text-[9px] text-gray-300 space-y-1">
+                    <p class="font-bold text-white text-[10px]">Foto Siap Diedit dengan AI</p>
+                    <p>Pilih opsi cepat di bawah untuk ganti baju, ganti background, atau ketik perintah edit bebas.</p>
+                </div>
+            </div>
+
+            <div class="space-y-2.5">
+                <div>
+                    <label class="block text-[9px] text-purple-300 font-bold mb-1">1. Ganti Baju / Pakaian:</label>
+                    <select id="ai-outfit-select" class="w-full bg-black border border-zinc-700 text-white text-[10px] px-2 py-1.5 rounded outline-none">
+                        <option value="none">Biarkan Asli (Tidak Ganti)</option>
+                        <option value="formal black suit with white shirt and dark tie">Jas Hitam Resmi + Kemeja Putih & Dasi</option>
+                        <option value="crisp white collared formal shirt">Kemeja Putih Resmi Berkerah</option>
+                        <option value="Indonesian civil servant Korpri batik uniform">Seragam Batik Korpri Resmi</option>
+                        <option value="navy blue blazer with white shirt">Blazer Biru Dongker + Kemeja Putih</option>
+                        <option value="black Islamic peci and formal black suit">Jas Hitam Resmi + Peci Hitam</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-[9px] text-purple-300 font-bold mb-1">2. Ganti Background / Latar:</label>
+                    <select id="ai-bg-select" class="w-full bg-black border border-zinc-700 text-white text-[10px] px-2 py-1.5 rounded outline-none">
+                        <option value="none">Biarkan Asli (Tidak Ganti)</option>
+                        <option value="solid bright red studio background for Indonesian ID photo">Merah Pas Foto (#e11d48)</option>
+                        <option value="solid royal blue studio background for Indonesian ID photo">Biru Pas Foto (#2563eb)</option>
+                        <option value="solid clean white studio background">Putih Polos Studio</option>
+                        <option value="soft gray professional portrait studio backdrop">Abu-abu Studio Profesional</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-[9px] text-purple-300 font-bold mb-1">3. Perintah Edit Tambahan (Bebas):</label>
+                    <input type="text" id="ai-custom-prompt" placeholder="Contoh: Perjelas wajah, rapikan rambut, pencahayaan studio..." class="w-full bg-black border border-zinc-700 text-white text-[10px] px-2 py-1.5 rounded outline-none focus:border-purple-500">
+                </div>
+            </div>
+
+            <!-- Loading Indicator -->
+            <div id="ai-loading-indicator" class="hidden flex items-center justify-center gap-2 bg-purple-950/60 border border-purple-700/60 rounded-lg p-2.5 text-[10px] text-purple-200">
+                <i class="fa-solid fa-spinner fa-spin text-amber-300 text-sm"></i>
+                <span>Sedang memproses gambar dengan Gemini AI...</span>
+            </div>
+
+            <div class="flex justify-between items-center pt-2 border-t border-zinc-800">
+                <button onclick="closeAiStudioModal()" class="px-3 py-1.5 bg-zinc-800 hover:bg-zinc-700 text-gray-300 rounded text-[10px] font-semibold transition">Lewati / Tutup</button>
+                <button id="ai-generate-btn" onclick="processAiPhotoEdit()" class="px-4 py-1.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white rounded text-[10px] font-bold transition shadow flex items-center gap-1.5">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> Proses Edit AI
                 </button>
             </div>
         </div>
@@ -2685,6 +2806,10 @@
                         borderWidth: 1,
                         borderColor: '#000000'
                     });
+                    // Munculkan form AI otomatis setelah upload foto
+                    setTimeout(() => {
+                        openAiStudioModal();
+                    }, 150);
                 };
                 img.src = evt.target.result;
             };
@@ -2692,64 +2817,261 @@
             e.target.value = '';
         }
 
-        function applyPresetToSelectedOrNew(wMm, hMm, label) {
-            const isCardPreset = label && (label.toLowerCase().includes('ktp') || label.toLowerCase().includes('kartu') || label.toLowerCase().includes('sim'));
-            if (selectedElementId) {
-                const elem = elementsList.find(e => e.id === selectedElementId);
-                if (elem) {
-                    elem.w = wMm;
-                    elem.h = hMm;
-                    if (elem.type === 'image') {
-                        elem.objectFit = isCardPreset ? 'contain' : 'cover';
-                    }
-                    renderCanvas();
-                    updateSelectionUI();
-                    showFloatingNotification(`Ukuran ${label} diterapkan${isCardPreset ? ' (Utuh tanpa terpotong)' : ''}.`);
-                    return;
-                }
+        // === FITUR GEMINI AI STUDIO & PENGATURAN API KEY ===
+        const DEFAULT_GAS_DB_URL = 'https://script.google.com/macros/s/AKfycbyQazR1n5Vs7_Se9zs6PNpBXFkd7E-HXIHiPVTeKWeFOrR23QZwFeVmt5ViSFYb18y9AQ/exec';
+        let aiTargetElementId = null;
+
+        function toggleAiSettingsModal() {
+            const modal = document.getElementById('ai-settings-modal');
+            modal.classList.toggle('hidden');
+            if (!modal.classList.contains('hidden')) {
+                const savedKey = localStorage.getItem('fm_foto_gemini_api_key') || '';
+                const savedGasUrl = localStorage.getItem('fm_foto_gas_db_url') || DEFAULT_GAS_DB_URL;
+                document.getElementById('gemini-api-key-input').value = savedKey;
+                const gasInput = document.getElementById('gas-db-url-input');
+                if (gasInput) gasInput.value = savedGasUrl;
             }
-            addElement({
-                type: 'shape',
-                shapeType: 'rectangle',
-                name: label,
-                x: 20,
-                y: 20,
-                w: wMm,
-                h: hMm,
-                fillColor: '#ffffff',
-                strokeColor: '#000000',
-                strokeWidth: 1
-            });
-            showFloatingNotification(`Bingkai ${label} dibuat.`);
         }
 
-        function applyCustomElementPreset(mode) {
-            const wVal = parseFloat(document.getElementById('preset-custom-w').value) || 53.98;
-            const hVal = parseFloat(document.getElementById('preset-custom-h').value) || 85.6;
-            const unit = document.getElementById('preset-custom-unit').value;
-
-            let mult = 1;
-            if (unit === 'cm') mult = 10;
-            else if (unit === 'inch') mult = 25.4;
-
-            const wMm = wVal * mult;
-            const hMm = hVal * mult;
-
-            if (mode === 'selected' && selectedElementId) {
-                applyPresetToSelectedOrNew(wMm, hMm, 'Kustom');
+        function saveAiApiKey() {
+            const val = document.getElementById('gemini-api-key-input').value.trim();
+            const gasUrl = (document.getElementById('gas-db-url-input')?.value || DEFAULT_GAS_DB_URL).trim();
+            if (gasUrl) {
+                localStorage.setItem('fm_foto_gas_db_url', gasUrl);
             } else {
-                addElement({
-                    type: 'shape',
-                    shapeType: 'rectangle',
-                    name: 'Bingkai ' + wVal + unit + 'x' + hVal + unit,
-                    x: 20,
-                    y: 20,
-                    w: wMm,
-                    h: hMm,
-                    fillColor: '#ffffff',
-                    strokeColor: '#000000',
-                    strokeWidth: 1
+                localStorage.removeItem('fm_foto_gas_db_url');
+            }
+            if (val) {
+                localStorage.setItem('fm_foto_gemini_api_key', val);
+                showFloatingNotification("API Key Gemini berhasil disimpan!");
+            } else {
+                localStorage.removeItem('fm_foto_gemini_api_key');
+                showFloatingNotification("Menggunakan API Key otomatis dari sistem / database.");
+            }
+            toggleAiSettingsModal();
+        }
+
+        async function fetchApiKeyFromGasDb(silent = false) {
+            const gasUrl = (document.getElementById('gas-db-url-input')?.value || localStorage.getItem('fm_foto_gas_db_url') || DEFAULT_GAS_DB_URL).trim();
+            if (!gasUrl) {
+                if (!silent) showFloatingNotification("Masukkan URL Web App Google Apps Script terlebih dahulu!");
+                return '';
+            }
+            try {
+                if (!silent) showFloatingNotification("Mengambil API Key dari Google Sheets...");
+                const res = await fetch(gasUrl);
+                const json = await res.json();
+                if (json && json.status === 'success' && json.apiKey) {
+                    localStorage.setItem('fm_foto_gemini_api_key', json.apiKey);
+                    localStorage.setItem('fm_foto_gas_db_url', gasUrl);
+                    const inputEl = document.getElementById('gemini-api-key-input');
+                    if (inputEl) inputEl.value = json.apiKey;
+                    if (!silent) showFloatingNotification("API Key berhasil diambil dari database!");
+                    return json.apiKey;
+                } else {
+                    if (!silent) showFloatingNotification("Database terhubung, tetapi API Key masih kosong.");
+                }
+            } catch (err) {
+                if (!silent) showFloatingNotification("Gagal mengambil dari Google Apps Script: " + err.message);
+            }
+            return '';
+        }
+
+        async function saveApiKeyToGasDb() {
+            const gasUrl = (document.getElementById('gas-db-url-input')?.value || DEFAULT_GAS_DB_URL).trim();
+            const apiKeyVal = (document.getElementById('gemini-api-key-input')?.value || '').trim();
+            if (!gasUrl) {
+                showFloatingNotification("Masukkan URL Web App Google Apps Script terlebih dahulu!");
+                return;
+            }
+            if (!apiKeyVal) {
+                showFloatingNotification("Isi API Key Gemini terlebih dahulu sebelum menyimpan ke database!");
+                return;
+            }
+            try {
+                showFloatingNotification("Menyimpan API Key ke Google Sheets...");
+                localStorage.setItem('fm_foto_gas_db_url', gasUrl);
+                localStorage.setItem('fm_foto_gemini_api_key', apiKeyVal);
+                const saveUrl = `${gasUrl}?action=save&apiKey=${encodeURIComponent(apiKeyVal)}`;
+                const res = await fetch(saveUrl);
+                const json = await res.json();
+                if (json && json.status === 'success') {
+                    showFloatingNotification("Berhasil! API Key tersimpan di Google Sheets.");
+                } else {
+                    showFloatingNotification("Gagal menyimpan: " + (json?.message || "Respons tidak valid."));
+                }
+            } catch (err) {
+                showFloatingNotification("Gagal menyimpan ke database: " + err.message);
+            }
+        }
+
+        function saveAiApiKey() {
+            const val = document.getElementById('gemini-api-key-input').value.trim();
+            if (val) {
+                localStorage.setItem('fm_foto_gemini_api_key', val);
+                showFloatingNotification("API Key Gemini berhasil disimpan!");
+            } else {
+                localStorage.removeItem('fm_foto_gemini_api_key');
+                showFloatingNotification("Menggunakan API Key otomatis dari sistem.");
+            }
+            toggleAiSettingsModal();
+        }
+
+        function clearAiApiKey() {
+            localStorage.removeItem('fm_foto_gemini_api_key');
+            document.getElementById('gemini-api-key-input').value = '';
+            showFloatingNotification("API Key diatur ke mode Otomatis.");
+        }
+
+        function openAiStudioModal() {
+            if (!selectedElementId) {
+                showFloatingNotification("Pilih foto terlebih dahulu untuk diedit dengan AI!");
+                return;
+            }
+            const elem = elementsList.find(e => e.id === selectedElementId);
+            if (!elem || elem.type !== 'image') {
+                showFloatingNotification("Fitur AI Edit hanya untuk objek Foto!");
+                return;
+            }
+            aiTargetElementId = elem.id;
+            document.getElementById('ai-preview-thumb').src = elem.src;
+            document.getElementById('ai-outfit-select').value = 'none';
+            document.getElementById('ai-bg-select').value = 'none';
+            document.getElementById('ai-custom-prompt').value = '';
+            document.getElementById('ai-loading-indicator').classList.add('hidden');
+            document.getElementById('ai-generate-btn').disabled = false;
+            document.getElementById('ai-studio-modal').classList.remove('hidden');
+        }
+
+        function closeAiStudioModal() {
+            document.getElementById('ai-studio-modal').classList.add('hidden');
+            aiTargetElementId = null;
+        }
+
+        async function fetchWithBackoff(url, options, maxRetries = 4) {
+            let delay = 1000;
+            for (let attempt = 0; attempt <= maxRetries; attempt++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (response.ok) return response;
+                    if (response.status === 429 && attempt < maxRetries) {
+                        await new Promise(r => setTimeout(r, delay));
+                        delay *= 2;
+                        continue;
+                    }
+                    return response;
+                } catch (err) {
+                    if (attempt < maxRetries) {
+                        await new Promise(r => setTimeout(r, delay));
+                        delay *= 2;
+                        continue;
+                    }
+                    throw err;
+                }
+            }
+        }
+
+        function getBase64FromSrc(src) {
+            return new Promise((resolve, reject) => {
+                if (src.startsWith('data:')) {
+                    const parts = src.split(',');
+                    const mimeMatch = parts[0].match(/data:(.*?);/);
+                    resolve({ mimeType: mimeMatch ? mimeMatch[1] : 'image/png', data: parts[1] });
+                    return;
+                }
+                const img = new Image();
+                img.crossOrigin = 'anonymous';
+                img.onload = () => {
+                    const c = document.createElement('canvas');
+                    c.width = img.width;
+                    c.height = img.height;
+                    c.getContext('2d').drawImage(img, 0, 0);
+                    const dataUrl = c.toDataURL('image/png');
+                    resolve({ mimeType: 'image/png', data: dataUrl.split(',')[1] });
+                };
+                img.onerror = reject;
+                img.src = src;
+            });
+        }
+
+        async function processAiPhotoEdit() {
+            if (!aiTargetElementId) return;
+            const elem = elementsList.find(e => e.id === aiTargetElementId);
+            if (!elem) return;
+
+            const outfit = document.getElementById('ai-outfit-select').value;
+            const bg = document.getElementById('ai-bg-select').value;
+            const customPrompt = document.getElementById('ai-custom-prompt').value.trim();
+
+            if (outfit === 'none' && bg === 'none' && !customPrompt) {
+                showFloatingNotification("Pilih minimal satu opsi ganti baju, background, atau isi perintah edit!");
+                return;
+            }
+
+            let instructions = ["Edit this portrait photo while keeping the person's exact face, identity, and expression natural and unchanged."];
+            if (outfit !== 'none') instructions.push(`Change the person's clothing/outfit to: ${outfit}.`);
+            if (bg !== 'none') instructions.push(`Replace the background completely with: ${bg}.`);
+            if (customPrompt) instructions.push(`Additional edits: ${customPrompt}.`);
+            instructions.push("Ensure clean studio lighting, sharp focus, and professional print-ready quality.");
+
+            const finalPrompt = instructions.join(' ');
+            const loadingEl = document.getElementById('ai-loading-indicator');
+            const btnEl = document.getElementById('ai-generate-btn');
+
+            loadingEl.classList.remove('hidden');
+            btnEl.disabled = true;
+
+            try {
+                const { mimeType, data } = await getBase64FromSrc(elem.src);
+                let apiKey = localStorage.getItem('fm_foto_gemini_api_key') || "";
+                if (!apiKey) {
+                    apiKey = await fetchApiKeyFromGasDb(true);
+                }
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image:generateContent?key=${apiKey}`;
+
+                const payload = {
+                    contents: [{
+                        role: "user",
+                        parts: [
+                            { text: finalPrompt },
+                            {
+                                inlineData: {
+                                    mimeType: mimeType,
+                                    data: data
+                                }
+                            }
+                        ]
+                    }],
+                    generationConfig: {
+                        responseModalities: ['TEXT', 'IMAGE']
+                    }
+                };
+
+                const response = await fetchWithBackoff(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
                 });
+
+                const result = await response.json();
+                const imgPart = result?.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+
+                if (imgPart && imgPart.inlineData?.data) {
+                    const outMime = imgPart.inlineData.mimeType || 'image/png';
+                    elem.src = `data:${outMime};base64,${imgPart.inlineData.data}`;
+                    renderCanvas();
+                    updateSelectionUI();
+                    closeAiStudioModal();
+                    showFloatingNotification("Edit foto AI berhasil diterapkan!");
+                } else {
+                    const errMsg = result?.error?.message || "AI tidak mengembalikan gambar.";
+                    showFloatingNotification("Gagal: " + errMsg);
+                }
+            } catch (err) {
+                showFloatingNotification("Terjadi kesalahan saat memproses AI: " + err.message);
+            } finally {
+                loadingEl.classList.add('hidden');
+                btnEl.disabled = false;
             }
         }
 
@@ -3418,6 +3740,12 @@
             renderCanvas();
             updateMarginGuides();
             updateFullscreenLockUI();
+
+            // Hubungkan & ambil API Key otomatis dari Google Apps Script
+            if (!localStorage.getItem('fm_foto_gas_db_url')) {
+                localStorage.setItem('fm_foto_gas_db_url', DEFAULT_GAS_DB_URL);
+            }
+            fetchApiKeyFromGasDb(true);
 
             const savedUiScale = localStorage.getItem('fm_foto_ui_scale');
             if (savedUiScale) {
