@@ -433,6 +433,11 @@
                 <i class="fa-solid fa-trash-can text-xs"></i>
                 <span class="text-[7px] mt-0.5 font-medium">Hapus</span>
             </button>
+
+            <button onclick="openCropModal()" class="w-8 h-8 hover:bg-editor-hover text-cyan-400 rounded-md flex flex-col items-center justify-center transition" title="Crop / Potong Foto & Kartu">
+                <i class="fa-solid fa-crop-simple text-xs"></i>
+                <span class="text-[7px] mt-0.5 font-medium">Crop</span>
+            </button>
         </aside>
 
         <!-- Center Viewport Workspace -->
@@ -977,6 +982,9 @@
                                         <i class="fa-solid fa-crop-simple mr-1"></i> Isi Penuh
                                     </button>
                                 </div>
+                                <button onclick="openCropModal()" class="w-full mt-1.5 py-1.5 bg-cyan-700 hover:bg-cyan-600 text-white rounded text-[10px] font-bold transition flex items-center justify-center gap-1.5 shadow">
+                                    <i class="fa-solid fa-crop-simple text-[10px]"></i> Potong / Crop Gambar & Kartu
+                                </button>
                             </div>
 
                             <button onclick="generateContourFromSelectedImage()" class="w-full py-1 bg-gradient-to-r from-amber-600 to-rose-600 hover:from-amber-500 hover:to-rose-500 text-white rounded text-[10px] font-bold transition flex items-center justify-center gap-1 shadow">
@@ -1174,6 +1182,77 @@
             <div class="flex justify-end space-x-1.5 pt-1.5 border-t border-zinc-800">
                 <button onclick="toggleMarginModal()" class="px-2.5 py-1 bg-zinc-800 hover:bg-zinc-700 text-gray-300 rounded text-[10px] font-semibold transition">Batal</button>
                 <button onclick="applyMargins()" class="px-3 py-1 bg-rose-700 hover:bg-rose-600 text-white rounded text-[10px] font-bold transition shadow">Terapkan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL CROP / POTONG GAMBAR & KARTU -->
+    <div id="crop-modal" class="hidden fixed inset-0 bg-black/85 z-[95] flex items-center justify-center p-3">
+        <div class="bg-zinc-900 border border-editor-border w-full max-w-lg rounded-xl p-4 shadow-2xl space-y-3 flex flex-col max-h-[92vh]">
+            <div class="flex items-center justify-between border-b border-zinc-800 pb-2 shrink-0">
+                <h3 class="text-xs font-bold text-white flex items-center gap-1.5">
+                    <i class="fa-solid fa-crop-simple text-cyan-400"></i> Crop / Potong Gambar & Kartu
+                </h3>
+                <button onclick="closeCropModal()" class="text-gray-400 hover:text-white">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+
+            <!-- Pilihan Rasio Cepat -->
+            <div class="flex flex-wrap items-center gap-1 shrink-0">
+                <span class="text-[9px] text-gray-400 font-bold mr-1">Rasio Cepat:</span>
+                <button onclick="applyCropPreset('reset')" class="px-2 py-0.5 bg-zinc-800 hover:bg-zinc-700 text-gray-200 rounded text-[9px] border border-zinc-700">Reset (Utuh)</button>
+                <button onclick="applyCropPreset('card')" class="px-2 py-0.5 bg-emerald-900/60 hover:bg-emerald-800 text-emerald-300 rounded text-[9px] border border-emerald-700/60">KTP / Kartu</button>
+                <button onclick="applyCropPreset('3x4')" class="px-2 py-0.5 bg-blue-900/60 hover:bg-blue-800 text-blue-300 rounded text-[9px] border border-blue-700/60">3 x 4</button>
+                <button onclick="applyCropPreset('4x6')" class="px-2 py-0.5 bg-blue-900/60 hover:bg-blue-800 text-blue-300 rounded text-[9px] border border-blue-700/60">4 x 6</button>
+                <button onclick="applyCropPreset('1x1')" class="px-2 py-0.5 bg-purple-900/60 hover:bg-purple-800 text-purple-300 rounded text-[9px] border border-purple-700/60">1 : 1 (Persegi)</button>
+            </div>
+
+            <!-- Area Preview Gambar -->
+            <div class="relative flex-1 min-h-[200px] bg-black/80 rounded-lg border border-zinc-800 flex items-center justify-center overflow-hidden p-2">
+                <div class="relative inline-block max-w-full max-h-full">
+                    <img id="crop-preview-img" src="" class="max-h-[45vh] max-w-full block select-none pointer-events-none" alt="Preview Crop">
+                    <div id="crop-overlay-box" class="absolute border-2 border-dashed border-cyan-400 bg-transparent pointer-events-none" style="top:0%; left:0%; right:0%; bottom:0%; box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.65);"></div>
+                </div>
+            </div>
+
+            <!-- Kontrol Slider Potong -->
+            <div class="grid grid-cols-2 gap-x-4 gap-y-2 shrink-0 bg-black/40 p-2.5 rounded-lg border border-zinc-800">
+                <div>
+                    <div class="flex justify-between text-[9px] text-gray-300 mb-0.5">
+                        <span>Potong Atas:</span>
+                        <span id="crop-val-top" class="font-bold text-cyan-400">0%</span>
+                    </div>
+                    <input type="range" id="crop-slider-top" min="0" max="45" value="0" oninput="updateCropPreview()" class="w-full accent-cyan-400 h-1">
+                </div>
+                <div>
+                    <div class="flex justify-between text-[9px] text-gray-300 mb-0.5">
+                        <span>Potong Bawah:</span>
+                        <span id="crop-val-bottom" class="font-bold text-cyan-400">0%</span>
+                    </div>
+                    <input type="range" id="crop-slider-bottom" min="0" max="45" value="0" oninput="updateCropPreview()" class="w-full accent-cyan-400 h-1">
+                </div>
+                <div>
+                    <div class="flex justify-between text-[9px] text-gray-300 mb-0.5">
+                        <span>Potong Kiri:</span>
+                        <span id="crop-val-left" class="font-bold text-cyan-400">0%</span>
+                    </div>
+                    <input type="range" id="crop-slider-left" min="0" max="45" value="0" oninput="updateCropPreview()" class="w-full accent-cyan-400 h-1">
+                </div>
+                <div>
+                    <div class="flex justify-between text-[9px] text-gray-300 mb-0.5">
+                        <span>Potong Kanan:</span>
+                        <span id="crop-val-right" class="font-bold text-cyan-400">0%</span>
+                    </div>
+                    <input type="range" id="crop-slider-right" min="0" max="45" value="0" oninput="updateCropPreview()" class="w-full accent-cyan-400 h-1">
+                </div>
+            </div>
+
+            <div class="flex justify-end space-x-2 pt-1.5 border-t border-zinc-800 shrink-0">
+                <button onclick="closeCropModal()" class="px-3 py-1.5 bg-zinc-800 hover:bg-zinc-700 text-gray-300 rounded text-[10px] font-semibold transition">Batal</button>
+                <button onclick="applyCrop()" class="px-4 py-1.5 bg-cyan-600 hover:bg-cyan-500 text-white rounded text-[10px] font-bold transition shadow flex items-center gap-1.5">
+                    <i class="fa-solid fa-check"></i> Terapkan Crop
+                </button>
             </div>
         </div>
     </div>
@@ -1614,56 +1693,136 @@
             }
         }
 
-        function mergeSelectedShapes() {
-            if (selectedElementIds.length < 2) {
-                showFloatingNotification("Pilih minimal 2 shapes (Gunakan Shift + Klik) untuk menggabungkannya!");
+        // === FITUR CROP / POTONG GAMBAR & KARTU ===
+        let cropTargetElementId = null;
+
+        function openCropModal() {
+            if (!selectedElementId) {
+                showFloatingNotification("Pilih gambar foto atau kartu terlebih dahulu untuk di-crop!");
                 return;
             }
-            const shapesToMerge = elementsList.filter(e => selectedElementIds.includes(e.id) && e.type === 'shape');
-            if (shapesToMerge.length < 2) {
-                showFloatingNotification("Elemen yang dipilih harus berupa Shapes!");
+            const elem = elementsList.find(e => e.id === selectedElementId);
+            if (!elem || elem.type !== 'image') {
+                showFloatingNotification("Fitur Crop hanya berlaku untuk objek Foto / Kartu!");
                 return;
             }
 
-            let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-            shapesToMerge.forEach(s => {
-                if (s.x < minX) minX = s.x;
-                if (s.y < minY) minY = s.y;
-                if (s.x + s.w > maxX) maxX = s.x + s.w;
-                if (s.y + s.h > maxY) maxY = s.y + s.h;
-            });
+            cropTargetElementId = elem.id;
+            const imgEl = document.getElementById('crop-preview-img');
+            imgEl.src = elem.src;
 
-            const groupW = Math.max(5, maxX - minX);
-            const groupH = Math.max(5, maxY - minY);
+            document.getElementById('crop-slider-top').value = 0;
+            document.getElementById('crop-slider-bottom').value = 0;
+            document.getElementById('crop-slider-left').value = 0;
+            document.getElementById('crop-slider-right').value = 0;
+            updateCropPreview();
 
-            let combinedInner = '';
-            shapesToMerge.forEach(s => {
-                const relX = ((s.x - minX) / groupW) * 100;
-                const relY = ((s.y - minY) / groupH) * 100;
-                const relW = (s.w / groupW) * 100;
-                const relH = (s.h / groupH) * 100;
+            document.getElementById('crop-modal').classList.remove('hidden');
+        }
 
-                combinedInner += `<g transform="translate(${relX}, ${relY}) scale(${relW / 100}, ${relH / 100}) rotate(${s.rotation || 0}, 50, 50)">
-                    ${getShapeSVG(s.shapeType, s.fillColor || '#007acc', s.strokeColor || '#000000', s.strokeWidth || 2, s.customSvg)}
-                </g>`;
-            });
+        function closeCropModal() {
+            document.getElementById('crop-modal').classList.add('hidden');
+            cropTargetElementId = null;
+        }
 
-            const combinedSvg = `<svg viewBox="0 0 100 100" class="w-full h-full" preserveAspectRatio="none">${combinedInner}</svg>`;
+        function updateCropPreview() {
+            const top = parseInt(document.getElementById('crop-slider-top').value) || 0;
+            const bottom = parseInt(document.getElementById('crop-slider-bottom').value) || 0;
+            const left = parseInt(document.getElementById('crop-slider-left').value) || 0;
+            const right = parseInt(document.getElementById('crop-slider-right').value) || 0;
 
-            elementsList = elementsList.filter(e => !selectedElementIds.includes(e.id));
+            document.getElementById('crop-val-top').textContent = top + '%';
+            document.getElementById('crop-val-bottom').textContent = bottom + '%';
+            document.getElementById('crop-val-left').textContent = left + '%';
+            document.getElementById('crop-val-right').textContent = right + '%';
 
-            addElement({
-                type: 'shape',
-                shapeType: 'custom_svg',
-                name: 'Gabungan Shapes',
-                x: minX,
-                y: minY,
-                w: groupW,
-                h: groupH,
-                customSvg: combinedSvg
-            });
+            const box = document.getElementById('crop-overlay-box');
+            if (box) {
+                box.style.top = top + '%';
+                box.style.bottom = bottom + '%';
+                box.style.left = left + '%';
+                box.style.right = right + '%';
+            }
+        }
 
-            showFloatingNotification("Shapes berhasil digabungkan!");
+        function applyCropPreset(preset) {
+            if (preset === 'reset') {
+                document.getElementById('crop-slider-top').value = 0;
+                document.getElementById('crop-slider-bottom').value = 0;
+                document.getElementById('crop-slider-left').value = 0;
+                document.getElementById('crop-slider-right').value = 0;
+                updateCropPreview();
+                return;
+            }
+
+            const imgEl = document.getElementById('crop-preview-img');
+            const natW = imgEl.naturalWidth || 1;
+            const natH = imgEl.naturalHeight || 1;
+            const currentRatio = natW / natH;
+
+            let targetRatio = currentRatio;
+            if (preset === 'card') targetRatio = 85.6 / 53.98;
+            else if (preset === '3x4') targetRatio = 3 / 4;
+            else if (preset === '4x6') targetRatio = 4 / 6;
+            else if (preset === '1x1') targetRatio = 1;
+
+            let top = 0, bottom = 0, left = 0, right = 0;
+            if (currentRatio > targetRatio) {
+                // Gambar terlalu lebar -> potong kiri & kanan
+                const keepW = targetRatio / currentRatio;
+                const cutPct = ((1 - keepW) / 2) * 100;
+                left = Math.min(45, Math.round(cutPct));
+                right = Math.min(45, Math.round(cutPct));
+            } else if (currentRatio < targetRatio) {
+                // Gambar terlalu tinggi -> potong atas & bawah
+                const keepH = currentRatio / targetRatio;
+                const cutPct = ((1 - keepH) / 2) * 100;
+                top = Math.min(45, Math.round(cutPct));
+                bottom = Math.min(45, Math.round(cutPct));
+            }
+
+            document.getElementById('crop-slider-top').value = top;
+            document.getElementById('crop-slider-bottom').value = bottom;
+            document.getElementById('crop-slider-left').value = left;
+            document.getElementById('crop-slider-right').value = right;
+            updateCropPreview();
+        }
+
+        function applyCrop() {
+            if (!cropTargetElementId) return;
+            const elem = elementsList.find(e => e.id === cropTargetElementId);
+            if (!elem) return;
+
+            const top = (parseInt(document.getElementById('crop-slider-top').value) || 0) / 100;
+            const bottom = (parseInt(document.getElementById('crop-slider-bottom').value) || 0) / 100;
+            const left = (parseInt(document.getElementById('crop-slider-left').value) || 0) / 100;
+            const right = (parseInt(document.getElementById('crop-slider-right').value) || 0) / 100;
+
+            const img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.onload = function() {
+                const sx = Math.round(img.width * left);
+                const sy = Math.round(img.height * top);
+                const sw = Math.max(10, Math.round(img.width * (1 - left - right)));
+                const sh = Math.max(10, Math.round(img.height * (1 - top - bottom)));
+
+                const offCanvas = document.createElement('canvas');
+                offCanvas.width = sw;
+                offCanvas.height = sh;
+                const ctx = offCanvas.getContext('2d');
+                ctx.drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
+
+                elem.src = offCanvas.toDataURL('image/png');
+                // Menyesuaikan proporsi tinggi bingkai dengan hasil potongan baru
+                const newAspect = sw / sh;
+                elem.h = elem.w / newAspect;
+
+                renderCanvas();
+                updateSelectionUI();
+                closeCropModal();
+                showFloatingNotification("Gambar / Kartu berhasil di-crop!");
+            };
+            img.src = elem.src;
         }
 
         function generateContourFromSelectedImage() {
