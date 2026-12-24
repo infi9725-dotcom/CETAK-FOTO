@@ -1289,20 +1289,7 @@
 
                 <div>
                     <label class="block text-[9px] text-gray-300 font-bold mb-1">Gemini API Key (Opsional):</label>
-                    <input type="text" id="gemini-api-key-input" placeholder="Otomatis dari sistem / database..." class="w-full bg-black border border-zinc-700 text-white text-[10px] px-2 py-1.5 rounded outline-none focus:border-purple-500">
-                </div>
-
-                <div>
-                    <label class="block text-[9px] text-cyan-300 font-bold mb-1">URL Database Google Apps Script (Untuk GitHub Pages):</label>
-                    <input type="text" id="gas-db-url-input" placeholder="https://script.google.com/macros/s/.../exec" class="w-full bg-black border border-zinc-700 text-white text-[10px] px-2 py-1.5 rounded outline-none focus:border-cyan-500">
-                    <div class="flex gap-1.5 mt-1.5">
-                        <button onclick="fetchApiKeyFromGasDb()" class="flex-1 py-1 bg-cyan-800 hover:bg-cyan-700 text-white rounded text-[9px] font-bold transition flex items-center justify-center gap-1">
-                            <i class="fa-solid fa-cloud-arrow-down"></i> Ambil dari DB
-                        </button>
-                        <button onclick="saveApiKeyToGasDb()" class="flex-1 py-1 bg-emerald-800 hover:bg-emerald-700 text-white rounded text-[9px] font-bold transition flex items-center justify-center gap-1">
-                            <i class="fa-solid fa-cloud-arrow-up"></i> Simpan ke DB
-                        </button>
-                    </div>
+                    <input type="text" id="gemini-api-key-input" placeholder="Otomatis dari sistem (kosongkan)..." class="w-full bg-black border border-zinc-700 text-white text-[10px] px-2 py-1.5 rounded outline-none focus:border-purple-500">
                 </div>
             </div>
 
@@ -2818,7 +2805,6 @@
         }
 
         // === FITUR GEMINI AI STUDIO & PENGATURAN API KEY ===
-        const DEFAULT_GAS_DB_URL = 'https://script.google.com/macros/s/AKfycbyQazR1n5Vs7_Se9zs6PNpBXFkd7E-HXIHiPVTeKWeFOrR23QZwFeVmt5ViSFYb18y9AQ/exec';
         let aiTargetElementId = null;
 
         function toggleAiSettingsModal() {
@@ -2826,82 +2812,7 @@
             modal.classList.toggle('hidden');
             if (!modal.classList.contains('hidden')) {
                 const savedKey = localStorage.getItem('fm_foto_gemini_api_key') || '';
-                const savedGasUrl = localStorage.getItem('fm_foto_gas_db_url') || DEFAULT_GAS_DB_URL;
                 document.getElementById('gemini-api-key-input').value = savedKey;
-                const gasInput = document.getElementById('gas-db-url-input');
-                if (gasInput) gasInput.value = savedGasUrl;
-            }
-        }
-
-        function saveAiApiKey() {
-            const val = document.getElementById('gemini-api-key-input').value.trim();
-            const gasUrl = (document.getElementById('gas-db-url-input')?.value || DEFAULT_GAS_DB_URL).trim();
-            if (gasUrl) {
-                localStorage.setItem('fm_foto_gas_db_url', gasUrl);
-            } else {
-                localStorage.removeItem('fm_foto_gas_db_url');
-            }
-            if (val) {
-                localStorage.setItem('fm_foto_gemini_api_key', val);
-                showFloatingNotification("API Key Gemini berhasil disimpan!");
-            } else {
-                localStorage.removeItem('fm_foto_gemini_api_key');
-                showFloatingNotification("Menggunakan API Key otomatis dari sistem / database.");
-            }
-            toggleAiSettingsModal();
-        }
-
-        async function fetchApiKeyFromGasDb(silent = false) {
-            const gasUrl = (document.getElementById('gas-db-url-input')?.value || localStorage.getItem('fm_foto_gas_db_url') || DEFAULT_GAS_DB_URL).trim();
-            if (!gasUrl) {
-                if (!silent) showFloatingNotification("Masukkan URL Web App Google Apps Script terlebih dahulu!");
-                return '';
-            }
-            try {
-                if (!silent) showFloatingNotification("Mengambil API Key dari Google Sheets...");
-                const res = await fetch(gasUrl);
-                const json = await res.json();
-                if (json && json.status === 'success' && json.apiKey) {
-                    localStorage.setItem('fm_foto_gemini_api_key', json.apiKey);
-                    localStorage.setItem('fm_foto_gas_db_url', gasUrl);
-                    const inputEl = document.getElementById('gemini-api-key-input');
-                    if (inputEl) inputEl.value = json.apiKey;
-                    if (!silent) showFloatingNotification("API Key berhasil diambil dari database!");
-                    return json.apiKey;
-                } else {
-                    if (!silent) showFloatingNotification("Database terhubung, tetapi API Key masih kosong.");
-                }
-            } catch (err) {
-                if (!silent) showFloatingNotification("Gagal mengambil dari Google Apps Script: " + err.message);
-            }
-            return '';
-        }
-
-        async function saveApiKeyToGasDb() {
-            const gasUrl = (document.getElementById('gas-db-url-input')?.value || DEFAULT_GAS_DB_URL).trim();
-            const apiKeyVal = (document.getElementById('gemini-api-key-input')?.value || '').trim();
-            if (!gasUrl) {
-                showFloatingNotification("Masukkan URL Web App Google Apps Script terlebih dahulu!");
-                return;
-            }
-            if (!apiKeyVal) {
-                showFloatingNotification("Isi API Key Gemini terlebih dahulu sebelum menyimpan ke database!");
-                return;
-            }
-            try {
-                showFloatingNotification("Menyimpan API Key ke Google Sheets...");
-                localStorage.setItem('fm_foto_gas_db_url', gasUrl);
-                localStorage.setItem('fm_foto_gemini_api_key', apiKeyVal);
-                const saveUrl = `${gasUrl}?action=save&apiKey=${encodeURIComponent(apiKeyVal)}`;
-                const res = await fetch(saveUrl);
-                const json = await res.json();
-                if (json && json.status === 'success') {
-                    showFloatingNotification("Berhasil! API Key tersimpan di Google Sheets.");
-                } else {
-                    showFloatingNotification("Gagal menyimpan: " + (json?.message || "Respons tidak valid."));
-                }
-            } catch (err) {
-                showFloatingNotification("Gagal menyimpan ke database: " + err.message);
             }
         }
 
@@ -3023,10 +2934,7 @@
 
             try {
                 const { mimeType, data } = await getBase64FromSrc(elem.src);
-                let apiKey = localStorage.getItem('fm_foto_gemini_api_key') || "";
-                if (!apiKey) {
-                    apiKey = await fetchApiKeyFromGasDb(true);
-                }
+                const apiKey = localStorage.getItem('fm_foto_gemini_api_key') || "";
                 const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image:generateContent?key=${apiKey}`;
 
                 const payload = {
@@ -3740,12 +3648,6 @@
             renderCanvas();
             updateMarginGuides();
             updateFullscreenLockUI();
-
-            // Hubungkan & ambil API Key otomatis dari Google Apps Script
-            if (!localStorage.getItem('fm_foto_gas_db_url')) {
-                localStorage.setItem('fm_foto_gas_db_url', DEFAULT_GAS_DB_URL);
-            }
-            fetchApiKeyFromGasDb(true);
 
             const savedUiScale = localStorage.getItem('fm_foto_ui_scale');
             if (savedUiScale) {
