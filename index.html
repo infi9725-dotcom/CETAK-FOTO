@@ -966,6 +966,19 @@
                                 <button onclick="setPhotoFilter('none')" class="py-1 bg-zinc-800 hover:bg-zinc-700 text-rose-300 text-[8px] rounded">Reset Filter</button>
                             </div>
 
+                            <!-- Mode Tampilan Foto (Utuh / Isi Penuh) -->
+                            <div class="border-t border-zinc-800 pt-1.5">
+                                <span class="text-[8px] text-gray-300 block mb-1 font-semibold">Mode Pas Gambar (Crop):</span>
+                                <div class="grid grid-cols-2 gap-1">
+                                    <button onclick="setPhotoFit('contain')" class="py-1 bg-zinc-800 hover:bg-zinc-700 text-emerald-300 text-[8px] font-bold rounded border border-zinc-700" title="Tampilkan seluruh kartu/gambar tanpa terpotong">
+                                        <i class="fa-solid fa-expand mr-1"></i> Utuh (No Crop)
+                                    </button>
+                                    <button onclick="setPhotoFit('cover')" class="py-1 bg-zinc-800 hover:bg-zinc-700 text-amber-300 text-[8px] font-bold rounded border border-zinc-700" title="Isi penuh bingkai (cocok untuk pas foto)">
+                                        <i class="fa-solid fa-crop-simple mr-1"></i> Isi Penuh
+                                    </button>
+                                </div>
+                            </div>
+
                             <button onclick="generateContourFromSelectedImage()" class="w-full py-1 bg-gradient-to-r from-amber-600 to-rose-600 hover:from-amber-500 hover:to-rose-500 text-white rounded text-[10px] font-bold transition flex items-center justify-center gap-1 shadow">
                                 <i class="fa-solid fa-bullseye text-[9px]"></i> Buat Garis Contour / Trace
                             </button>
@@ -1428,7 +1441,8 @@
                 if (elem.type === 'image') {
                     const img = document.createElement('img');
                     img.src = elem.src;
-                    img.className = 'w-full h-full object-cover pointer-events-none block';
+                    const fitMode = elem.objectFit || 'cover';
+                    img.className = `w-full h-full pointer-events-none block ${fitMode === 'contain' ? 'object-contain bg-white' : 'object-cover'}`;
                     
                     let filterString = '';
                     if (elem.brightness) filterString += `brightness(${elem.brightness}%) `;
@@ -1587,6 +1601,16 @@
                 elem.filterPreset = preset;
                 renderCanvas();
                 showFloatingNotification(`Filter ${preset.toUpperCase()} diterapkan!`);
+            }
+        }
+
+        function setPhotoFit(mode) {
+            if (!selectedElementId) return;
+            const elem = elementsList.find(e => e.id === selectedElementId);
+            if (elem && elem.type === 'image') {
+                elem.objectFit = mode;
+                renderCanvas();
+                showFloatingNotification(mode === 'contain' ? "Mode Utuh aktif: Gambar tidak terpotong." : "Mode Isi Penuh aktif.");
             }
         }
 
@@ -2510,14 +2534,18 @@
         }
 
         function applyPresetToSelectedOrNew(wMm, hMm, label) {
+            const isCardPreset = label && (label.toLowerCase().includes('ktp') || label.toLowerCase().includes('kartu') || label.toLowerCase().includes('sim'));
             if (selectedElementId) {
                 const elem = elementsList.find(e => e.id === selectedElementId);
                 if (elem) {
                     elem.w = wMm;
                     elem.h = hMm;
+                    if (elem.type === 'image') {
+                        elem.objectFit = isCardPreset ? 'contain' : 'cover';
+                    }
                     renderCanvas();
                     updateSelectionUI();
-                    showFloatingNotification(`Ukuran ${label} diterapkan.`);
+                    showFloatingNotification(`Ukuran ${label} diterapkan${isCardPreset ? ' (Utuh tanpa terpotong)' : ''}.`);
                     return;
                 }
             }
@@ -2678,7 +2706,23 @@
                         const img = new Image();
                         img.crossOrigin = 'anonymous';
                         img.onload = function() {
-                            ctx.drawImage(img, -itemW / 2, -itemH / 2, itemW, itemH);
+                            const fitMode = elem.objectFit || 'cover';
+                            if (fitMode === 'contain') {
+                                ctx.fillStyle = '#ffffff';
+                                ctx.fillRect(-itemW / 2, -itemH / 2, itemW, itemH);
+                                const imgRatio = img.width / img.height;
+                                const boxRatio = itemW / itemH;
+                                let drawW = itemW;
+                                let drawH = itemH;
+                                if (imgRatio > boxRatio) {
+                                    drawH = itemW / imgRatio;
+                                } else {
+                                    drawW = itemH * imgRatio;
+                                }
+                                ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
+                            } else {
+                                ctx.drawImage(img, -itemW / 2, -itemH / 2, itemW, itemH);
+                            }
                             const bWidth = elem.borderWidth !== undefined ? elem.borderWidth : 1;
                             if (bWidth > 0) {
                                 ctx.strokeStyle = elem.borderColor || '#000000';
@@ -2778,7 +2822,11 @@
                         img.src = elem.src;
                         img.style.width = '100%';
                         img.style.height = '100%';
-                        img.style.objectFit = 'cover';
+                        const fitMode = elem.objectFit || 'cover';
+                        img.style.objectFit = fitMode;
+                        if (fitMode === 'contain') {
+                            img.style.backgroundColor = '#ffffff';
+                        }
                         img.style.display = 'block';
                         itemEl.appendChild(img);
 
